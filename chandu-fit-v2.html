@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Chandu Fit"/>
+<meta name="theme-color" content="#0a0a0a"/>
+
+<!-- APP ICON (SVG, becomes Home Screen icon) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff9a3c'/><stop offset='1' stop-color='%23ff3d2e'/></linearGradient></defs><rect width='180' height='180' rx='40' fill='url(%23g)'/><text x='90' y='112' font-family='Arial Black,sans-serif' font-size='90' font-weight='900' fill='%23000' text-anchor='middle' letter-spacing='-3'>CF</text></svg>"/>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff9a3c'/><stop offset='1' stop-color='%23ff3d2e'/></linearGradient></defs><rect width='180' height='180' rx='40' fill='url(%23g)'/><text x='90' y='112' font-family='Arial Black,sans-serif' font-size='90' font-weight='900' fill='%23000' text-anchor='middle' letter-spacing='-3'>CF</text></svg>"/>
+
+<title>Chandu Fit</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0a0a;
+  --panel: #161514;
+  --panel2: #1e1c1a;
+  --border: #2a2725;
+  --text: #f0ebe2;
+  --muted: #807870;
+  --orange: #ff7a1a;
+  --orange-dim: #cc5d0a;
+  --red: #ff3d2e;
+  --green: #4ade80;
+  --blue: #5aa9ff;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px; line-height: 1.5;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none;
+}
+input, textarea { user-select: text; -webkit-user-select: text; font-family: inherit; }
+
+#app {
+  min-height: 100vh; min-height: 100dvh;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(80px + var(--safe-bottom));
+  max-width: 600px; margin: 0 auto;
+}
+
+/* HEADER */
+.app-header {
+  padding: 20px 20px 14px;
+  position: sticky; top: 0;
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.app-header h1 {
+  font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 1px;
+}
+.app-header .date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.back-btn {
+  background: var(--panel); border: 1px solid var(--border); color: var(--text);
+  padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; display: none;
+}
+.back-btn.show { display: inline-block; }
+
+.screen { display: none; padding: 16px; }
+.screen.active { display: block; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* CARDS */
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; margin-bottom: 14px;
+}
+.card-title {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--muted); margin-bottom: 12px; font-weight: 600;
+}
+
+/* TODAY */
+.today-weight { text-align: center; padding: 24px 18px; }
+.today-weight .num {
+  font-family: 'Bebas Neue', sans-serif; font-size: 80px; color: var(--orange); line-height: 1;
+}
+.today-weight .unit { font-size: 18px; color: var(--muted); margin-left: 4px; }
+.today-weight .change { font-size: 13px; color: var(--green); margin-top: 8px; font-weight: 600; }
+.weight-input-row { display: flex; gap: 10px; margin-top: 18px; }
+.weight-input-row input {
+  flex: 1; background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 14px 16px; border-radius: 10px;
+  font-size: 16px; text-align: center; font-weight: 600;
+}
+.weight-input-row input:focus { outline: none; border-color: var(--orange); }
+
+/* BUTTONS */
+.btn {
+  background: var(--orange); color: #000; border: none;
+  padding: 14px 20px; border-radius: 10px;
+  font-weight: 700; font-size: 14px; cursor: pointer;
+  width: 100%; font-family: inherit; letter-spacing: 0.3px;
+  transition: opacity 0.15s;
+}
+.btn:active { opacity: 0.7; }
+.btn.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+.btn.danger { background: var(--red); }
+.btn.small { padding: 8px 14px; font-size: 12px; width: auto; }
+.btn.green { background: var(--green); }
+.btn-row { display: flex; gap: 8px; }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.stat-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px; text-align: center;
+}
+.stat-card .label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--muted); margin-bottom: 6px; font-weight: 600;
+}
+.stat-card .value { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; }
+.stat-card .value.orange { color: var(--orange); }
+.stat-card .value.green { color: var(--green); }
+.stat-card .sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+/* SELECTORS */
+.selector-row {
+  display: flex; gap: 6px; overflow-x: auto;
+  padding-bottom: 6px; margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.selector-row::-webkit-scrollbar { display: none; }
+.selector-btn {
+  background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+  padding: 10px 16px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  cursor: pointer; flex-shrink: 0;
+}
+.selector-btn.active { background: var(--orange); color: #000; border-color: var(--orange); }
+
+/* ITEM ROWS */
+.item-row {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px; margin-bottom: 8px;
+}
+.item-row.done { border-color: var(--green); background: rgba(74,222,128,0.06); }
+.item-row .name {
+  font-weight: 600; color: var(--text); font-size: 14px;
+  margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+}
+.item-row .name .target { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+/* SETS */
+.sets-container { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.set-badge {
+  background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+  padding: 6px 10px; border-radius: 8px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+}
+.set-badge.logged {
+  background: rgba(255,122,26,0.1); border-color: var(--orange); color: var(--orange);
+}
+.set-badge .x { color: var(--red); margin-left: 4px; font-size: 14px; }
+.add-set-btn {
+  background: transparent; border: 1px dashed var(--border); color: var(--muted);
+  padding: 6px 12px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+
+/* INPUT */
+.input-group { display: flex; gap: 8px; margin-top: 18px; }
+.input-group input, .input-group select {
+  flex: 1; background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 10px 12px; border-radius: 8px;
+  font-size: 14px; text-align: center; font-weight: 600; min-width: 0;
+}
+.input-group input:focus, .input-group select:focus { outline: none; border-color: var(--orange); }
+.input-wrap { position: relative; flex: 1; }
+.input-wrap label {
+  position: absolute; font-size: 9px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 1px; top: -14px; left: 4px;
+}
+
+.text-input {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 12px 14px; border-radius: 8px;
+  font-size: 14px; margin-bottom: 8px; font-family: inherit;
+}
+.text-input:focus { outline: none; border-color: var(--orange); }
+
+/* FOOD QUICK */
+.food-quick-add { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.food-btn {
+  background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+  padding: 10px 8px; border-radius: 8px;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  text-align: left; line-height: 1.3;
+}
+.food-btn .protein { display: block; color: var(--orange); font-size: 10px; margin-top: 2px; }
+.food-btn:active { background: var(--orange); color: #000; }
+
+/* MEAL */
+.meal-section { margin-bottom: 12px; }
+.meal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 6px; padding: 0 4px;
+}
+.meal-name {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--orange); font-weight: 700;
+}
+.meal-protein { font-size: 11px; color: var(--muted); font-weight: 600; }
+.logged-food {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 4px;
+  display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+}
+.logged-food .p { color: var(--orange); font-size: 11px; font-weight: 600; }
+.logged-food .del {
+  color: var(--red); font-size: 18px;
+  background: none; border: none; cursor: pointer; padding: 0 4px;
+}
+
+/* WATER */
+.water-tracker { display: flex; gap: 4px; margin-top: 10px; }
+.water-glass {
+  flex: 1; aspect-ratio: 1;
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; opacity: 0.3;
+}
+.water-glass.filled { opacity: 1; background: rgba(90,169,255,0.15); border-color: var(--blue); }
+
+/* EXPORT */
+.export-output {
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px;
+  font-family: 'Courier New', monospace; font-size: 11px; line-height: 1.6;
+  color: var(--text); max-height: 400px; overflow-y: auto;
+  white-space: pre-wrap; word-wrap: break-word;
+  user-select: text; -webkit-user-select: text;
+}
+
+/* HISTORY */
+.history-day {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px; margin-bottom: 8px;
+}
+.history-day .date-row {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+}
+.history-day .date-row .d { font-weight: 700; font-size: 14px; }
+.history-day .date-row .w { color: var(--orange); font-weight: 600; font-size: 13px; }
+.history-day .summary { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* TAB BAR */
+.tab-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(20,18,16,0.95);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid var(--border);
+  display: flex; padding: 6px 8px calc(6px + var(--safe-bottom));
+  z-index: 100; max-width: 600px; margin: 0 auto;
+}
+.tab {
+  flex: 1; background: none; border: none;
+  padding: 8px 4px 6px; color: var(--muted);
+  cursor: pointer; font-family: inherit;
+  font-size: 10px; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.tab .icon { font-size: 22px; line-height: 1; }
+.tab.active { color: var(--orange); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); z-index: 200;
+  display: none; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.2s; }
+.modal {
+  background: var(--panel);
+  border-top-left-radius: 20px; border-top-right-radius: 20px;
+  padding: 24px 20px calc(24px + var(--safe-bottom));
+  width: 100%; max-width: 600px; max-height: 85vh; overflow-y: auto;
+  animation: slideUp 0.25s;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal h3 {
+  font-family: 'Bebas Neue', sans-serif; font-size: 24px;
+  margin-bottom: 16px; letter-spacing: 1px;
+}
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+  width: 32px; height: 32px; border-radius: 50%;
+  font-size: 16px; cursor: pointer;
+}
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 13px; }
+
+.toast {
+  position: fixed; top: calc(20px + var(--safe-top));
+  left: 50%; transform: translateX(-50%) translateY(-100px);
+  background: var(--green); color: #000;
+  padding: 10px 20px; border-radius: 24px;
+  font-weight: 700; font-size: 13px; z-index: 300;
+  transition: transform 0.3s;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* DAY BANNER */
+.day-banner {
+  background: linear-gradient(135deg, var(--orange), var(--orange-dim));
+  color: #000;
+  padding: 14px 18px; border-radius: 12px; margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.day-banner .label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+  font-weight: 700; opacity: 0.7;
+}
+.day-banner .name { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; }
+
+/* SETTINGS / CUSTOMIZE */
+.settings-row {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 18px; margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer;
+}
+.settings-row:active { background: var(--panel2); }
+.settings-row .label { font-weight: 600; font-size: 14px; }
+.settings-row .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.settings-row .chevron { color: var(--muted); font-size: 18px; }
+.settings-row.danger .label { color: var(--red); }
+
+/* CUSTOM EX LIST */
+.custom-ex-row {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 10px;
+}
+.custom-ex-row .ex-info { flex: 1; min-width: 0; }
+.custom-ex-row .ex-name { font-weight: 600; font-size: 14px; }
+.custom-ex-row .ex-target { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.custom-ex-row .actions { display: flex; gap: 4px; }
+.custom-ex-row .action-btn {
+  background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+  width: 30px; height: 30px; border-radius: 6px;
+  font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.custom-ex-row .action-btn.del { color: var(--red); }
+.custom-ex-row .move-btn { padding: 4px; }
+
+/* ONBOARDING */
+.onboarding {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  padding: 40px 24px calc(40px + var(--safe-bottom));
+  z-index: 500; display: none;
+  flex-direction: column; justify-content: space-between;
+  overflow-y: auto;
+}
+.onboarding.show { display: flex; }
+.onboarding .top { text-align: center; padding-top: 40px; }
+.onboarding .logo {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, #ff9a3c, #ff3d2e);
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 24px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 40px;
+  color: #000; letter-spacing: -2px;
+}
+.onboarding h2 {
+  font-family: 'Bebas Neue', sans-serif; font-size: 36px;
+  letter-spacing: 1px; margin-bottom: 8px;
+}
+.onboarding .sub { color: var(--muted); font-size: 14px; margin-bottom: 30px; }
+.install-steps { text-align: left; max-width: 360px; margin: 0 auto; }
+.install-step {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.install-step:last-child { border-bottom: none; }
+.install-step .num {
+  width: 28px; height: 28px; min-width: 28px;
+  background: var(--orange); color: #000; border-radius: 50%;
+  font-weight: 800; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.install-step .text { font-size: 13px; line-height: 1.5; }
+.install-step strong { color: var(--orange); }
+
+/* DAY TYPE TAGS */
+.dt-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--panel2); border: 1px solid var(--border);
+  padding: 8px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; margin: 4px;
+}
+.dt-tag .x { color: var(--red); font-size: 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div>
+      <h1 id="screen-title">Today</h1>
+      <div class="date" id="today-date"></div>
+    </div>
+    <button class="back-btn" id="back-btn" onclick="goBack()">← Back</button>
+  </div>
+
+  <!-- TODAY -->
+  <div class="screen active" id="screen-today">
+    <div class="card">
+      <div class="card-title">Current Weight</div>
+      <div class="today-weight">
+        <div><span class="num" id="current-weight">98</span><span class="unit">kg</span></div>
+        <div class="change" id="weight-change">Goal: 78 kg · 20 kg to go</div>
+      </div>
+      <div class="weight-input-row">
+        <input type="number" step="0.1" id="weight-input" placeholder="Log today's weight" inputmode="decimal"/>
+        <button class="btn" style="width:auto;padding:14px 20px;" onclick="logWeight()">Log</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="label">This Week</div><div class="value orange" id="week-workouts">0</div><div class="sub">workouts logged</div></div>
+      <div class="stat-card"><div class="label">Today Protein</div><div class="value green" id="today-protein">0g</div><div class="sub">target: 130g</div></div>
+      <div class="stat-card"><div class="label">Streak</div><div class="value orange" id="streak">0</div><div class="sub">days active</div></div>
+      <div class="stat-card"><div class="label">Total Logged</div><div class="value" id="total-days">0</div><div class="sub">days tracked</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Quick Actions</div>
+      <div class="btn-row" style="margin-bottom: 8px;">
+        <button class="btn" onclick="goTo('workout')">🏋️ Log Workout</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="goTo('diet')">🍽 Log Meal</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💧 Water Today</div>
+      <div style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">Tap each glass = 500ml · Target: 4L</div>
+      <div class="water-tracker" id="water-tracker"></div>
+    </div>
+  </div>
+
+  <!-- WORKOUT -->
+  <div class="screen" id="screen-workout">
+    <div class="card">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Today's Workout</span>
+        <button class="btn small secondary" onclick="goTo('customize-workouts')" style="font-size:11px;">⚙ Edit</button>
+      </div>
+      <div class="selector-row" id="workout-day-selector"></div>
+    </div>
+    <div id="exercise-list"></div>
+    <button class="btn secondary" onclick="quickAddExercise()" style="margin-top: 12px;">+ Add Exercise (one-time)</button>
+  </div>
+
+  <!-- DIET -->
+  <div class="screen" id="screen-diet">
+    <div class="card" style="text-align: center;">
+      <div class="card-title">Today's Protein</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:56px;color:var(--orange);line-height:1;" id="diet-protein-num">0g</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Target: 130g</div>
+      <div style="height:8px;background:var(--bg);border-radius:4px;margin-top:12px;overflow:hidden;">
+        <div id="protein-bar" style="height:100%;background:var(--orange);width:0%;transition:width 0.3s;"></div>
+      </div>
+    </div>
+
+    <div class="meal-section" data-meal="wake">
+      <div class="meal-header"><span class="meal-name">🌅 Wake-up</span><span class="meal-protein" id="protein-wake">0g</span></div>
+      <div class="logged-foods" id="logged-wake"></div>
+      <button class="btn secondary small" onclick="openFoodModal('wake')">+ Add Food</button>
+    </div>
+    <div class="meal-section" data-meal="pre">
+      <div class="meal-header"><span class="meal-name">🏋️ Pre-Workout</span><span class="meal-protein" id="protein-pre">0g</span></div>
+      <div class="logged-foods" id="logged-pre"></div>
+      <button class="btn secondary small" onclick="openFoodModal('pre')">+ Add Food</button>
+    </div>
+    <div class="meal-section" data-meal="post">
+      <div class="meal-header"><span class="meal-name">🍳 Post-Workout</span><span class="meal-protein" id="protein-post">0g</span></div>
+      <div class="logged-foods" id="logged-post"></div>
+      <button class="btn secondary small" onclick="openFoodModal('post')">+ Add Food</button>
+    </div>
+    <div class="meal-section" data-meal="lunch">
+      <div class="meal-header"><span class="meal-name">🍗 Lunch</span><span class="meal-protein" id="protein-lunch">0g</span></div>
+      <div class="logged-foods" id="logged-lunch"></div>
+      <button class="btn secondary small" onclick="openFoodModal('lunch')">+ Add Food</button>
+    </div>
+    <div class="meal-section" data-meal="dinner">
+      <div class="meal-header"><span class="meal-name">🌙 Dinner</span><span class="meal-protein" id="protein-dinner">0g</span></div>
+      <div class="logged-foods" id="logged-dinner"></div>
+      <button class="btn secondary small" onclick="openFoodModal('dinner')">+ Add Food</button>
+    </div>
+
+    <div class="card" style="margin-top: 16px;">
+      <div class="card-title">🍺 Alcohol Today?</div>
+      <div class="btn-row">
+        <button class="btn secondary small" onclick="logAlcohol('beer-500')">Beer 500ml</button>
+        <button class="btn secondary small" onclick="logAlcohol('beer-600')">Beer 600ml</button>
+        <button class="btn secondary small" onclick="logAlcohol('whiskey-60')">Whiskey 60ml</button>
+      </div>
+      <div id="alcohol-today" style="margin-top: 10px; font-size: 12px; color: var(--red);"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="screen" id="screen-history">
+    <div class="card">
+      <div class="card-title">Last 14 Days</div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- MORE / SETTINGS -->
+  <div class="screen" id="screen-more">
+    <div class="card">
+      <div class="card-title">Customize</div>
+      <div class="settings-row" onclick="goTo('customize-workouts')">
+        <div><div class="label">🏋️ Workouts & Exercises</div><div class="sub">Edit day types, exercises, targets</div></div>
+        <div class="chevron">›</div>
+      </div>
+      <div class="settings-row" onclick="goTo('customize-foods')">
+        <div><div class="label">🍽 Foods & Protein Values</div><div class="sub">Add, edit, delete quick foods</div></div>
+        <div class="chevron">›</div>
+      </div>
+      <div class="settings-row" onclick="goTo('export')">
+        <div><div class="label">📤 Export Weekly Report</div><div class="sub">Generate report for Claude</div></div>
+        <div class="chevron">›</div>
+      </div>
+      <div class="settings-row" onclick="showInstallGuide()">
+        <div><div class="label">📲 Install Guide</div><div class="sub">Add app to home screen</div></div>
+        <div class="chevron">›</div>
+      </div>
+      <div class="settings-row" onclick="showAbout()">
+        <div><div class="label">ℹ️ About</div><div class="sub">Version & info</div></div>
+        <div class="chevron">›</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Data</div>
+      <div class="settings-row" onclick="downloadBackup()">
+        <div><div class="label">💾 Backup Data</div><div class="sub">Download JSON file</div></div>
+        <div class="chevron">›</div>
+      </div>
+      <div class="settings-row" onclick="document.getElementById('restore-file').click()">
+        <div><div class="label">📥 Restore from Backup</div><div class="sub">Load saved JSON file</div></div>
+        <div class="chevron">›</div>
+      </div>
+      <input type="file" id="restore-file" accept=".json" style="display:none" onchange="restoreBackup(event)"/>
+      <div class="settings-row danger" onclick="confirmReset()">
+        <div><div class="label">🗑️ Reset All Data</div><div class="sub">Erase everything (backup first)</div></div>
+        <div class="chevron">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMIZE WORKOUTS -->
+  <div class="screen" id="screen-customize-workouts">
+    <div class="card">
+      <div class="card-title">Day Types</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Tap a day type to edit its exercises. Add new day types for custom splits.</div>
+      <div id="day-type-list"></div>
+      <button class="btn secondary small" onclick="addDayType()" style="margin-top:10px;">+ New Day Type</button>
+      <button class="btn small" onclick="resetWorkoutsToDefault()" style="margin-top:8px;background:var(--panel2);color:var(--muted);font-size:11px;width:100%;">↺ Reset to Defaults</button>
+    </div>
+  </div>
+
+  <!-- EDIT DAY EXERCISES -->
+  <div class="screen" id="screen-edit-day">
+    <div class="card">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="edit-day-title">Exercises</span>
+        <button class="btn small secondary" onclick="renameDayType()" style="font-size:11px;">✏️ Rename</button>
+      </div>
+      <div id="edit-day-list"></div>
+      <button class="btn" onclick="openAddExerciseModal()" style="margin-top:12px;">+ Add Exercise</button>
+    </div>
+  </div>
+
+  <!-- CUSTOMIZE FOODS -->
+  <div class="screen" id="screen-customize-foods">
+    <div class="card">
+      <div class="card-title">Your Foods</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">These show in the quick-add list when logging meals.</div>
+      <input id="food-search" class="text-input" placeholder="🔍 Search foods..." oninput="renderCustomFoods()"/>
+      <div id="custom-foods-list"></div>
+      <button class="btn" onclick="openAddFoodModal()" style="margin-top:12px;">+ Add Food</button>
+      <button class="btn small" onclick="resetFoodsToDefault()" style="margin-top:8px;background:var(--panel2);color:var(--muted);font-size:11px;width:100%;">↺ Reset to Defaults</button>
+    </div>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="screen" id="screen-export">
+    <div class="card">
+      <div class="card-title">Weekly Export</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+        Generates a formatted 7-day report. Copy and paste to Claude for your weekly review.
+      </p>
+      <button class="btn" onclick="generateExport()">Generate Weekly Report</button>
+    </div>
+    <div class="card" id="export-card" style="display:none;">
+      <div class="card-title">Your Weekly Report</div>
+      <div class="export-output" id="export-output"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn" onclick="copyExport()">📋 Copy</button>
+        <button class="btn secondary" onclick="shareExport()">📤 Share</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab active" data-screen="today" onclick="goTo('today')"><div class="icon">🏠</div>Today</button>
+  <button class="tab" data-screen="workout" onclick="goTo('workout')"><div class="icon">🏋️</div>Workout</button>
+  <button class="tab" data-screen="diet" onclick="goTo('diet')"><div class="icon">🍽</div>Diet</button>
+  <button class="tab" data-screen="history" onclick="goTo('history')"><div class="icon">📊</div>History</button>
+  <button class="tab" data-screen="more" onclick="goTo('more')"><div class="icon">⚙️</div>More</button>
+</div>
+
+<!-- FOOD PICK MODAL -->
+<div class="modal-overlay" id="food-modal">
+  <div class="modal" style="position: relative;">
+    <button class="modal-close" onclick="closeModal('food-modal')">✕</button>
+    <h3>Add Food</h3>
+    <input id="food-modal-search" class="text-input" placeholder="🔍 Search..." oninput="renderQuickFoods()"/>
+    <div class="food-quick-add" id="quick-food-list"></div>
+    <div style="margin-top:16px;">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Custom (one-time)</div>
+      <input id="custom-food-name" class="text-input" placeholder="Food name"/>
+      <input id="custom-food-protein" class="text-input" type="number" placeholder="Protein in grams" inputmode="decimal"/>
+      <button class="btn" onclick="addOnetimeFood()">Add One-Time Food</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOG SET MODAL -->
+<div class="modal-overlay" id="exercise-modal">
+  <div class="modal" style="position: relative;">
+    <button class="modal-close" onclick="closeModal('exercise-modal')">✕</button>
+    <h3 id="ex-modal-title">Log Set</h3>
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+      <div class="input-wrap"><label>Weight (kg)</label><input id="set-weight" type="number" step="0.5" inputmode="decimal" placeholder="0"/></div>
+      <div class="input-wrap"><label>Reps</label><input id="set-reps" type="number" inputmode="numeric" placeholder="0"/></div>
+    </div>
+    <button class="btn" onclick="logSet()">Log Set</button>
+    <p style="font-size:11px;color:var(--muted);margin-top:12px;text-align:center;" id="ex-last-set"></p>
+  </div>
+</div>
+
+<!-- ADD/EDIT EXERCISE MODAL -->
+<div class="modal-overlay" id="add-ex-modal">
+  <div class="modal" style="position: relative;">
+    <button class="modal-close" onclick="closeModal('add-ex-modal')">✕</button>
+    <h3 id="add-ex-title">Add Exercise</h3>
+    <input id="add-ex-name" class="text-input" placeholder="Exercise name (e.g. Incline DB Press)"/>
+    <input id="add-ex-target" class="text-input" placeholder="Target / notes (e.g. 12.5 kg × 12, push to 17.5)"/>
+    <button class="btn" onclick="saveExercise()">Save</button>
+  </div>
+</div>
+
+<!-- ADD/EDIT FOOD MODAL -->
+<div class="modal-overlay" id="add-food-modal">
+  <div class="modal" style="position: relative;">
+    <button class="modal-close" onclick="closeModal('add-food-modal')">✕</button>
+    <h3 id="add-food-title">Add Food</h3>
+    <input id="add-food-name" class="text-input" placeholder="Food name (e.g. 100g Paneer)"/>
+    <input id="add-food-protein" class="text-input" type="number" placeholder="Protein in grams" inputmode="decimal"/>
+    <button class="btn" onclick="saveFood()">Save</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ONBOARDING -->
+<div class="onboarding" id="onboarding">
+  <div class="top">
+    <div class="logo">CF</div>
+    <h2>Welcome, Chandu</h2>
+    <div class="sub">Install this app to your home screen for the best experience</div>
+    <div class="install-steps">
+      <div class="install-step"><div class="num">1</div><div class="text">Open this page in <strong>Safari</strong> (not Chrome). If you're already in Safari — great.</div></div>
+      <div class="install-step"><div class="num">2</div><div class="text">Tap the <strong>Share button</strong> at the bottom of Safari (square with arrow ↑).</div></div>
+      <div class="install-step"><div class="num">3</div><div class="text">Scroll down and tap <strong>"Add to Home Screen"</strong>.</div></div>
+      <div class="install-step"><div class="num">4</div><div class="text">Tap <strong>"Add"</strong> in the top-right. The app icon appears on your home screen.</div></div>
+      <div class="install-step"><div class="num">5</div><div class="text">Open from the home screen icon — it'll work fullscreen, offline, like a real app. ✅</div></div>
+    </div>
+  </div>
+  <button class="btn" onclick="dismissOnboarding()">Got it — Continue</button>
+</div>
+
+<script>
+// =========== STATE ===========
+const STORAGE_KEY = 'chandu_fit_v2';
+
+const DEFAULT_DAY_TYPES = [
+  { id: 'chest', label: 'Chest + Tri' },
+  { id: 'back', label: 'Back + Bi' },
+  { id: 'legs', label: 'Legs' },
+  { id: 'shoulders', label: 'Shoulders + Abs' },
+  { id: 'fullbody', label: 'Full Body' },
+];
+
+const DEFAULT_EXERCISES = {
+  chest: [
+    { name: 'Incline DB Press', target: '12.5 kg × 12, push to 17.5 kg' },
+    { name: 'Pec Fly Machine', target: '25 kg × 12' },
+    { name: 'Flat Chest Press Machine', target: '15 kg × 10' },
+    { name: 'Tricep Pushdown', target: '25 kg × 15' },
+    { name: 'Overhead Tricep Extension', target: '7.5 kg × 12 (push heavier)' },
+    { name: 'Dips (assisted)', target: '3 × 10' },
+  ],
+  back: [
+    { name: 'Lat Pulldown', target: '37 kg × 10, push to 45 kg' },
+    { name: 'Machine Row', target: '37 kg × 10' },
+    { name: 'One Arm DB Row', target: '12.5 kg × 12, push to 17.5 kg' },
+    { name: 'Deadlift', target: 'START 40 kg × 8 (NEW)' },
+    { name: 'Barbell Curl', target: '15 kg × 12' },
+    { name: 'Hammer Curl', target: '7.5 kg × 12' },
+  ],
+  legs: [
+    { name: 'Squats', target: '40 kg × 10, push to 60 kg' },
+    { name: 'Leg Press', target: '40 kg × 12, push to 80 kg' },
+    { name: 'Leg Extension', target: '35 kg × 10' },
+    { name: 'Leg Curl', target: '35 kg × 10' },
+    { name: 'Walking Lunges', target: '3 × 20 steps' },
+    { name: 'Calf Raises', target: '20 kg × 20' },
+  ],
+  shoulders: [
+    { name: 'Shoulder Press Machine', target: '15 kg × 10, push to 20 kg' },
+    { name: 'Lateral Raises', target: '5 kg × 15, push to 7.5 kg' },
+    { name: 'Rear Delt Fly', target: '7.5 kg × 12' },
+    { name: 'Face Pulls', target: '20 kg × 15' },
+    { name: 'Cable Crunch', target: '15 kg × 15' },
+    { name: 'Plank Hold', target: '3 × 45 sec' },
+  ],
+  fullbody: [
+    { name: 'Deadlift', target: '40 kg × 8' },
+    { name: 'Goblet Squat', target: '12.5 kg × 15' },
+    { name: 'Push-Up', target: '3 × 15' },
+    { name: 'Lat Pulldown', target: '37 kg × 12' },
+    { name: 'Treadmill (incline 6)', target: '30 min @ 5.5 km/h' },
+  ],
+};
+
+const DEFAULT_FOODS = [
+  { name: '1 Boiled Egg', protein: 6 }, { name: '2 Boiled Eggs', protein: 12 },
+  { name: '3 Boiled Eggs', protein: 18 }, { name: '4 Egg Omelette', protein: 24 },
+  { name: '4 Egg Whites', protein: 14 }, { name: '100g Chicken Breast', protein: 23 },
+  { name: '150g Chicken', protein: 35 }, { name: '200g Chicken', protein: 45 },
+  { name: 'Chicken Curry (150g)', protein: 30 }, { name: '50g Paneer', protein: 9 },
+  { name: '100g Paneer', protein: 18 }, { name: 'Paneer Bhurji (150g)', protein: 27 },
+  { name: 'Palak Paneer (150g paneer)', protein: 26 }, { name: '1 Katori Dal', protein: 9 },
+  { name: '1 Katori Chana Dal', protein: 13 }, { name: '1 Katori Rajma', protein: 14 },
+  { name: '1 Katori Chole', protein: 14 }, { name: '50g Soya Chunks (dry)', protein: 26 },
+  { name: 'Besan Chilla x2', protein: 14 }, { name: 'Moong Dal Chilla x3', protein: 18 },
+  { name: '1 Roti', protein: 3 }, { name: '2 Rotis', protein: 6 },
+  { name: '1 Katori Rice', protein: 4 }, { name: '1 Katori Brown Rice', protein: 4 },
+  { name: 'High Protein Oats (1 bowl)', protein: 15 }, { name: '1 Katori Poha', protein: 5 },
+  { name: 'Upma 1 bowl', protein: 5 }, { name: '1 Glass Milk', protein: 8 },
+  { name: '1 Bowl Curd', protein: 5 }, { name: '1 Glass Buttermilk', protein: 3 },
+  { name: '1 Banana', protein: 1 }, { name: '5 Almonds', protein: 1 },
+  { name: '1 Tbsp Peanut Butter', protein: 4 }, { name: 'Whey Shake (1 scoop)', protein: 24 },
+  { name: 'Pre-Workout Shake', protein: 20 }, { name: '150g Fish', protein: 30 },
+  { name: '1 Katori Sabzi (mixed)', protein: 4 }, { name: 'Bombay Kheema', protein: 28 },
+];
+
+let state = {
+  weights: [], workouts: {}, diet: {}, alcohol: {}, water: {},
+  dayTypes: JSON.parse(JSON.stringify(DEFAULT_DAY_TYPES)),
+  exercises: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+  foods: JSON.parse(JSON.stringify(DEFAULT_FOODS)),
+  installed: false,
+};
+let currentExercise = null, currentMeal = null;
+let editingDayId = null, editingExIdx = null, editingFoodIdx = null;
+let screenStack = ['today'];
+
+function load() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+      // ensure required fields exist
+      if (!state.dayTypes || !state.dayTypes.length) state.dayTypes = JSON.parse(JSON.stringify(DEFAULT_DAY_TYPES));
+      if (!state.exercises) state.exercises = JSON.parse(JSON.stringify(DEFAULT_EXERCISES));
+      if (!state.foods || !state.foods.length) state.foods = JSON.parse(JSON.stringify(DEFAULT_FOODS));
+    }
+  } catch(e) { console.error(e); }
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) { console.error(e); }
+}
+function today() { return new Date().toISOString().split('T')[0]; }
+
+// =========== TOAST ===========
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// =========== NAV ===========
+const TAB_SCREENS = ['today', 'workout', 'diet', 'history', 'more'];
+function goTo(screen, push = true) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + screen);
+  if (!el) return;
+  el.classList.add('active');
+
+  // Tab bar highlight
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const tabScreen = TAB_SCREENS.includes(screen) ? screen
+    : screen.startsWith('customize') || screen === 'edit-day' ? 'more'
+    : screen === 'export' ? 'more' : 'today';
+  const tab = document.querySelector('.tab[data-screen="' + tabScreen + '"]');
+  if (tab) tab.classList.add('active');
+
+  // Back button
+  const isSubScreen = !TAB_SCREENS.includes(screen);
+  document.getElementById('back-btn').classList.toggle('show', isSubScreen);
+
+  const titles = {
+    today: 'Today', workout: 'Workout', diet: 'Diet', history: 'History', more: 'More',
+    'customize-workouts': 'Workouts', 'edit-day': 'Edit Day', 'customize-foods': 'Foods', export: 'Export'
+  };
+  document.getElementById('screen-title').textContent = titles[screen] || screen;
+
+  if (push) {
+    if (TAB_SCREENS.includes(screen)) screenStack = [screen];
+    else screenStack.push(screen);
+  }
+
+  if (screen === 'today') renderToday();
+  if (screen === 'workout') renderWorkout();
+  if (screen === 'diet') renderDiet();
+  if (screen === 'history') renderHistory();
+  if (screen === 'customize-workouts') renderCustomizeWorkouts();
+  if (screen === 'edit-day') renderEditDay();
+  if (screen === 'customize-foods') renderCustomFoods();
+}
+function goBack() {
+  if (screenStack.length > 1) {
+    screenStack.pop();
+    goTo(screenStack[screenStack.length - 1], false);
+  } else { goTo('today'); }
+}
+
+// =========== TODAY ===========
+function renderToday() {
+  const now = new Date();
+  document.getElementById('today-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  if (state.weights.length > 0) {
+    const last = state.weights[state.weights.length - 1];
+    document.getElementById('current-weight').textContent = last.weight;
+    const togo = (last.weight - 78).toFixed(1);
+    document.getElementById('weight-change').textContent = togo > 0 ? 'Goal: 78 kg · ' + togo + ' kg to go' : 'Goal reached! 🎉';
+  }
+  const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - 6);
+  let weekCount = 0;
+  Object.keys(state.workouts).forEach(d => {
+    if (new Date(d) >= weekStart && state.workouts[d].exercises && Object.keys(state.workouts[d].exercises).length > 0) weekCount++;
+  });
+  document.getElementById('week-workouts').textContent = weekCount;
+  document.getElementById('today-protein').textContent = calcProteinForDay(today()) + 'g';
+  document.getElementById('streak').textContent = calcStreak();
+  const days = new Set([
+    ...state.weights.map(w => w.date),
+    ...Object.keys(state.workouts),
+    ...Object.keys(state.diet)
+  ]);
+  document.getElementById('total-days').textContent = days.size;
+  renderWater();
+}
+function calcStreak() {
+  let streak = 0;
+  let d = new Date();
+  while (true) {
+    const ds = d.toISOString().split('T')[0];
+    if (state.workouts[ds] || state.diet[ds] || state.weights.find(w => w.date === ds)) {
+      streak++; d.setDate(d.getDate() - 1);
+    } else break;
+    if (streak > 365) break;
+  }
+  return streak;
+}
+function calcProteinForDay(date) {
+  const day = state.diet[date]; if (!day) return 0;
+  let total = 0;
+  ['wake','pre','post','lunch','dinner'].forEach(m => {
+    if (day[m]) day[m].forEach(f => total += (f.protein || 0));
+  });
+  return Math.round(total);
+}
+function renderWater() {
+  const t = today();
+  const cups = state.water[t] || 0;
+  const container = document.getElementById('water-tracker');
+  container.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const g = document.createElement('div');
+    g.className = 'water-glass' + (i < cups ? ' filled' : '');
+    g.textContent = '💧';
+    g.onclick = () => {
+      const t = today();
+      const cur = state.water[t] || 0;
+      state.water[t] = (i + 1 <= cur) ? i : i + 1;
+      save(); renderWater();
+    };
+    container.appendChild(g);
+  }
+}
+
+// =========== WEIGHT ===========
+function logWeight() {
+  const inp = document.getElementById('weight-input');
+  const w = parseFloat(inp.value);
+  if (!w || w < 30 || w > 250) { toast('Enter valid weight'); return; }
+  state.weights = state.weights.filter(x => x.date !== today());
+  state.weights.push({ date: today(), weight: w });
+  state.weights.sort((a,b) => a.date.localeCompare(b.date));
+  save();
+  inp.value = '';
+  toast('Weight logged: ' + w + ' kg');
+  renderToday();
+}
+
+// =========== WORKOUT ===========
+let currentDay = 'chest';
+
+function renderWorkout() {
+  // Build day selector
+  const sel = document.getElementById('workout-day-selector');
+  sel.innerHTML = '';
+  state.dayTypes.forEach((dt, i) => {
+    const b = document.createElement('button');
+    b.className = 'selector-btn' + (dt.id === currentDay ? ' active' : '');
+    b.textContent = dt.label;
+    b.onclick = () => { currentDay = dt.id; renderWorkout(); };
+    sel.appendChild(b);
+  });
+  if (!state.dayTypes.find(d => d.id === currentDay)) {
+    currentDay = state.dayTypes[0].id;
+    renderWorkout(); return;
+  }
+
+  const list = document.getElementById('exercise-list');
+  list.innerHTML = '';
+  const t = today();
+  if (!state.workouts[t]) state.workouts[t] = { dayType: currentDay, exercises: {}, customExercises: [] };
+  state.workouts[t].dayType = currentDay;
+
+  const banner = document.createElement('div');
+  banner.className = 'day-banner';
+  const dayLabel = state.dayTypes.find(d => d.id === currentDay)?.label || '';
+  banner.innerHTML = '<div><div class="label">Today\'s Focus</div><div class="name">' + dayLabel + '</div></div><div style="font-size:32px;">🔥</div>';
+  list.appendChild(banner);
+
+  const exList = state.exercises[currentDay] || [];
+  const customExs = (state.workouts[t].customExercises) || [];
+  const allExs = [...exList, ...customExs.map(c => ({ name: c, target: 'Custom (today)', custom: true }))];
+
+  if (allExs.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = '<div class="icon">🏋️</div><p>No exercises yet for this day.<br/>Tap "Edit" to add some.</p>';
+    list.appendChild(empty);
+    return;
+  }
+
+  allExs.forEach(ex => {
+    const ws = (state.workouts[t].exercises && state.workouts[t].exercises[ex.name]) || [];
+    const row = document.createElement('div');
+    row.className = 'item-row' + (ws.length >= 3 ? ' done' : '');
+    const safeName = ex.name.replace(/'/g, "\\'");
+    row.innerHTML = '<div class="name"><span>' + ex.name + '</span><span class="target">' + ex.target + '</span></div><div class="sets-container"></div>';
+    list.appendChild(row);
+    const setsContainer = row.querySelector('.sets-container');
+    ws.forEach((s, idx) => {
+      const badge = document.createElement('span');
+      badge.className = 'set-badge logged';
+      badge.innerHTML = s.weight + 'kg × ' + s.reps + ' <span class="x">×</span>';
+      badge.querySelector('.x').onclick = (e) => { e.stopPropagation(); removeSet(ex.name, idx); };
+      setsContainer.appendChild(badge);
+    });
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-set-btn';
+    addBtn.textContent = '+ Set';
+    addBtn.onclick = () => openExerciseModal(ex.name);
+    setsContainer.appendChild(addBtn);
+  });
+}
+
+function openExerciseModal(exName) {
+  currentExercise = exName;
+  document.getElementById('ex-modal-title').textContent = exName;
+  document.getElementById('set-weight').value = '';
+  document.getElementById('set-reps').value = '';
+  let lastSet = null;
+  const dates = Object.keys(state.workouts).sort().reverse();
+  for (const d of dates) {
+    const ws = state.workouts[d];
+    if (ws && ws.exercises && ws.exercises[exName] && ws.exercises[exName].length > 0) {
+      lastSet = { ...ws.exercises[exName][ws.exercises[exName].length - 1], date: d };
+      break;
+    }
+  }
+  document.getElementById('ex-last-set').textContent = lastSet
+    ? 'Last: ' + lastSet.weight + 'kg × ' + lastSet.reps + ' on ' + lastSet.date
+    : 'No previous set logged';
+  document.getElementById('exercise-modal').classList.add('show');
+  setTimeout(() => document.getElementById('set-weight').focus(), 100);
+}
+function logSet() {
+  const w = parseFloat(document.getElementById('set-weight').value);
+  const r = parseInt(document.getElementById('set-reps').value);
+  if (!w || !r) { toast('Enter weight and reps'); return; }
+  const t = today();
+  if (!state.workouts[t]) state.workouts[t] = { dayType: currentDay, exercises: {}, customExercises: [] };
+  if (!state.workouts[t].exercises) state.workouts[t].exercises = {};
+  if (!state.workouts[t].exercises[currentExercise]) state.workouts[t].exercises[currentExercise] = [];
+  state.workouts[t].exercises[currentExercise].push({ weight: w, reps: r, time: new Date().toISOString() });
+  save();
+  toast('Set logged ✓');
+  closeModal('exercise-modal');
+  renderWorkout();
+}
+function removeSet(exName, idx) {
+  const t = today();
+  if (state.workouts[t] && state.workouts[t].exercises && state.workouts[t].exercises[exName]) {
+    state.workouts[t].exercises[exName].splice(idx, 1);
+    if (state.workouts[t].exercises[exName].length === 0) delete state.workouts[t].exercises[exName];
+    save(); renderWorkout();
+  }
+}
+function quickAddExercise() {
+  const name = prompt('Exercise name (one-time, just for today):');
+  if (!name) return;
+  const t = today();
+  if (!state.workouts[t]) state.workouts[t] = { dayType: currentDay, exercises: {}, customExercises: [] };
+  if (!state.workouts[t].customExercises) state.workouts[t].customExercises = [];
+  state.workouts[t].customExercises.push(name);
+  save(); renderWorkout();
+}
+
+// =========== CUSTOMIZE WORKOUTS ===========
+function renderCustomizeWorkouts() {
+  const container = document.getElementById('day-type-list');
+  container.innerHTML = '';
+  state.dayTypes.forEach((dt, idx) => {
+    const exCount = (state.exercises[dt.id] || []).length;
+    const row = document.createElement('div');
+    row.className = 'settings-row';
+    row.innerHTML = '<div><div class="label">' + dt.label + '</div><div class="sub">' + exCount + ' exercises</div></div><div style="display:flex;gap:6px;align-items:center;"><button class="action-btn" onclick="event.stopPropagation();moveDayType(' + idx + ',-1)" style="background:var(--panel2);border:1px solid var(--border);width:28px;height:28px;border-radius:6px;color:var(--text);font-size:14px;">↑</button><button class="action-btn" onclick="event.stopPropagation();moveDayType(' + idx + ',1)" style="background:var(--panel2);border:1px solid var(--border);width:28px;height:28px;border-radius:6px;color:var(--text);font-size:14px;">↓</button><button class="action-btn" onclick="event.stopPropagation();deleteDayType(\'' + dt.id + '\')" style="background:var(--panel2);border:1px solid var(--border);width:28px;height:28px;border-radius:6px;color:var(--red);font-size:14px;">🗑</button><span class="chevron">›</span></div>';
+    row.onclick = (e) => {
+      if (e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
+      editingDayId = dt.id; goTo('edit-day');
+    };
+    container.appendChild(row);
+  });
+}
+function moveDayType(idx, dir) {
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= state.dayTypes.length) return;
+  [state.dayTypes[idx], state.dayTypes[newIdx]] = [state.dayTypes[newIdx], state.dayTypes[idx]];
+  save(); renderCustomizeWorkouts();
+}
+function deleteDayType(id) {
+  if (!confirm('Delete this day type and all its exercises?')) return;
+  state.dayTypes = state.dayTypes.filter(d => d.id !== id);
+  delete state.exercises[id];
+  if (currentDay === id && state.dayTypes.length > 0) currentDay = state.dayTypes[0].id;
+  save(); renderCustomizeWorkouts();
+  toast('Day type deleted');
+}
+function addDayType() {
+  const label = prompt('Day type name (e.g. "Arms Day" or "Push Day"):');
+  if (!label) return;
+  const id = 'day_' + Date.now();
+  state.dayTypes.push({ id, label });
+  state.exercises[id] = [];
+  save();
+  editingDayId = id;
+  goTo('edit-day');
+}
+function renameDayType() {
+  const dt = state.dayTypes.find(d => d.id === editingDayId);
+  if (!dt) return;
+  const newLabel = prompt('New name:', dt.label);
+  if (!newLabel) return;
+  dt.label = newLabel;
+  save();
+  renderEditDay();
+}
+function resetWorkoutsToDefault() {
+  if (!confirm('Reset all day types and exercises to defaults? Your logged workouts stay intact.')) return;
+  state.dayTypes = JSON.parse(JSON.stringify(DEFAULT_DAY_TYPES));
+  state.exercises = JSON.parse(JSON.stringify(DEFAULT_EXERCISES));
+  save();
+  toast('Workouts reset to defaults');
+  renderCustomizeWorkouts();
+}
+
+// =========== EDIT DAY ===========
+function renderEditDay() {
+  const dt = state.dayTypes.find(d => d.id === editingDayId);
+  if (!dt) { goBack(); return; }
+  document.getElementById('edit-day-title').textContent = dt.label;
+  const list = document.getElementById('edit-day-list');
+  list.innerHTML = '';
+  const exs = state.exercises[editingDayId] || [];
+  if (exs.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">📝</div><p>No exercises yet.<br/>Tap "+ Add Exercise" below.</p></div>';
+    return;
+  }
+  exs.forEach((ex, idx) => {
+    const row = document.createElement('div');
+    row.className = 'custom-ex-row';
+    row.innerHTML = '<div class="ex-info"><div class="ex-name">' + ex.name + '</div><div class="ex-target">' + ex.target + '</div></div>' +
+      '<div class="actions">' +
+        '<button class="action-btn move-btn" onclick="moveExercise(' + idx + ',-1)">↑</button>' +
+        '<button class="action-btn move-btn" onclick="moveExercise(' + idx + ',1)">↓</button>' +
+        '<button class="action-btn" onclick="editExercise(' + idx + ')">✏️</button>' +
+        '<button class="action-btn del" onclick="deleteExercise(' + idx + ')">🗑</button>' +
+      '</div>';
+    list.appendChild(row);
+  });
+}
+function moveExercise(idx, dir) {
+  const exs = state.exercises[editingDayId];
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= exs.length) return;
+  [exs[idx], exs[newIdx]] = [exs[newIdx], exs[idx]];
+  save(); renderEditDay();
+}
+function deleteExercise(idx) {
+  if (!confirm('Delete this exercise?')) return;
+  state.exercises[editingDayId].splice(idx, 1);
+  save(); renderEditDay();
+  toast('Exercise deleted');
+}
+function editExercise(idx) {
+  editingExIdx = idx;
+  const ex = state.exercises[editingDayId][idx];
+  document.getElementById('add-ex-title').textContent = 'Edit Exercise';
+  document.getElementById('add-ex-name').value = ex.name;
+  document.getElementById('add-ex-target').value = ex.target;
+  document.getElementById('add-ex-modal').classList.add('show');
+}
+function openAddExerciseModal() {
+  editingExIdx = null;
+  document.getElementById('add-ex-title').textContent = 'Add Exercise';
+  document.getElementById('add-ex-name').value = '';
+  document.getElementById('add-ex-target').value = '';
+  document.getElementById('add-ex-modal').classList.add('show');
+  setTimeout(() => document.getElementById('add-ex-name').focus(), 100);
+}
+function saveExercise() {
+  const name = document.getElementById('add-ex-name').value.trim();
+  const target = document.getElementById('add-ex-target').value.trim();
+  if (!name) { toast('Enter exercise name'); return; }
+  if (!state.exercises[editingDayId]) state.exercises[editingDayId] = [];
+  if (editingExIdx !== null) {
+    state.exercises[editingDayId][editingExIdx] = { name, target: target || '—' };
+    toast('Exercise updated');
+  } else {
+    state.exercises[editingDayId].push({ name, target: target || '—' });
+    toast('Exercise added');
+  }
+  save();
+  closeModal('add-ex-modal');
+  renderEditDay();
+}
+
+// =========== DIET ===========
+function renderDiet() {
+  const t = today();
+  if (!state.diet[t]) state.diet[t] = { wake: [], pre: [], post: [], lunch: [], dinner: [] };
+  const d = state.diet[t];
+  let total = 0;
+  ['wake','pre','post','lunch','dinner'].forEach(m => {
+    const cont = document.getElementById('logged-' + m);
+    cont.innerHTML = '';
+    let mealTotal = 0;
+    (d[m] || []).forEach((f, i) => {
+      mealTotal += f.protein || 0;
+      const div = document.createElement('div');
+      div.className = 'logged-food';
+      const safeName = f.name.replace(/"/g, '&quot;');
+      div.innerHTML = '<div><div>' + safeName + '</div><div class="p">' + f.protein + 'g protein</div></div><button class="del" onclick="removeFood(\'' + m + '\',' + i + ')">×</button>';
+      cont.appendChild(div);
+    });
+    total += mealTotal;
+    document.getElementById('protein-' + m).textContent = mealTotal + 'g';
+  });
+  document.getElementById('diet-protein-num').textContent = total + 'g';
+  const pct = Math.min(100, (total / 130) * 100);
+  document.getElementById('protein-bar').style.width = pct + '%';
+  document.getElementById('protein-bar').style.background = total >= 130 ? 'var(--green)' : 'var(--orange)';
+  const alc = (state.alcohol[t] || []);
+  const alcDiv = document.getElementById('alcohol-today');
+  alcDiv.textContent = alc.length > 0 ? '⚠️ Today: ' + alc.join(', ') : '';
+}
+
+function openFoodModal(meal) {
+  currentMeal = meal;
+  document.getElementById('food-modal-search').value = '';
+  document.getElementById('custom-food-name').value = '';
+  document.getElementById('custom-food-protein').value = '';
+  renderQuickFoods();
+  document.getElementById('food-modal').classList.add('show');
+}
+
+function renderQuickFoods() {
+  const search = (document.getElementById('food-modal-search').value || '').toLowerCase();
+  const list = document.getElementById('quick-food-list');
+  list.innerHTML = '';
+  const filtered = search
+    ? state.foods.filter(f => f.name.toLowerCase().includes(search))
+    : state.foods;
+  filtered.forEach(f => {
+    const btn = document.createElement('button');
+    btn.className = 'food-btn';
+    btn.innerHTML = f.name + '<span class="protein">' + f.protein + 'g protein</span>';
+    btn.onclick = () => addFood(currentMeal, f.name, f.protein);
+    list.appendChild(btn);
+  });
+  if (filtered.length === 0) {
+    list.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--muted);font-size:12px;">No matches. Add custom below.</div>';
+  }
+}
+
+function addFood(meal, name, protein) {
+  const t = today();
+  if (!state.diet[t]) state.diet[t] = { wake: [], pre: [], post: [], lunch: [], dinner: [] };
+  state.diet[t][meal].push({ name, protein: parseFloat(protein) || 0 });
+  save();
+  toast(name + ' added (+' + protein + 'g)');
+  closeModal('food-modal');
+  renderDiet();
+}
+function addOnetimeFood() {
+  const name = document.getElementById('custom-food-name').value.trim();
+  const protein = parseFloat(document.getElementById('custom-food-protein').value);
+  if (!name) { toast('Enter food name'); return; }
+  addFood(currentMeal, name, protein || 0);
+}
+function removeFood(meal, idx) {
+  const t = today();
+  if (state.diet[t] && state.diet[t][meal]) {
+    state.diet[t][meal].splice(idx, 1);
+    save(); renderDiet();
+  }
+}
+function logAlcohol(type) {
+  const t = today();
+  if (!state.alcohol[t]) state.alcohol[t] = [];
+  const labels = { 'beer-500': 'Beer 500ml', 'beer-600': 'Beer 600ml', 'whiskey-60': 'Whiskey 60ml' };
+  state.alcohol[t].push(labels[type]);
+  save();
+  toast('Logged. Recovery cost: 1 day of effort.');
+  renderDiet();
+}
+
+// =========== CUSTOMIZE FOODS ===========
+function renderCustomFoods() {
+  const search = (document.getElementById('food-search').value || '').toLowerCase();
+  const list = document.getElementById('custom-foods-list');
+  list.innerHTML = '';
+  const filtered = search
+    ? state.foods.filter(f => f.name.toLowerCase().includes(search))
+    : state.foods;
+  filtered.forEach((f, idx) => {
+    // find true index in state.foods
+    const realIdx = state.foods.indexOf(f);
+    const row = document.createElement('div');
+    row.className = 'custom-ex-row';
+    row.innerHTML = '<div class="ex-info"><div class="ex-name">' + f.name + '</div><div class="ex-target">' + f.protein + 'g protein</div></div>' +
+      '<div class="actions">' +
+        '<button class="action-btn" onclick="editFood(' + realIdx + ')">✏️</button>' +
+        '<button class="action-btn del" onclick="deleteFood(' + realIdx + ')">🗑</button>' +
+      '</div>';
+    list.appendChild(row);
+  });
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">🍽</div><p>No foods match.</p></div>';
+  }
+}
+function deleteFood(idx) {
+  if (!confirm('Delete this food from your quick list?')) return;
+  state.foods.splice(idx, 1);
+  save(); renderCustomFoods(); toast('Food deleted');
+}
+function editFood(idx) {
+  editingFoodIdx = idx;
+  const f = state.foods[idx];
+  document.getElementById('add-food-title').textContent = 'Edit Food';
+  document.getElementById('add-food-name').value = f.name;
+  document.getElementById('add-food-protein').value = f.protein;
+  document.getElementById('add-food-modal').classList.add('show');
+}
+function openAddFoodModal() {
+  editingFoodIdx = null;
+  document.getElementById('add-food-title').textContent = 'Add Food';
+  document.getElementById('add-food-name').value = '';
+  document.getElementById('add-food-protein').value = '';
+  document.getElementById('add-food-modal').classList.add('show');
+  setTimeout(() => document.getElementById('add-food-name').focus(), 100);
+}
+function saveFood() {
+  const name = document.getElementById('add-food-name').value.trim();
+  const protein = parseFloat(document.getElementById('add-food-protein').value);
+  if (!name) { toast('Enter food name'); return; }
+  if (editingFoodIdx !== null) {
+    state.foods[editingFoodIdx] = { name, protein: protein || 0 };
+    toast('Food updated');
+  } else {
+    state.foods.unshift({ name, protein: protein || 0 });
+    toast('Food added');
+  }
+  save();
+  closeModal('add-food-modal');
+  renderCustomFoods();
+}
+function resetFoodsToDefault() {
+  if (!confirm('Reset food list to defaults? Custom foods you added will be lost.')) return;
+  state.foods = JSON.parse(JSON.stringify(DEFAULT_FOODS));
+  save();
+  toast('Foods reset to defaults');
+  renderCustomFoods();
+}
+
+// =========== HISTORY ===========
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  list.innerHTML = '';
+  const allDates = new Set([
+    ...state.weights.map(w => w.date),
+    ...Object.keys(state.workouts),
+    ...Object.keys(state.diet),
+    ...Object.keys(state.alcohol),
+  ]);
+  const sorted = [...allDates].sort().reverse().slice(0, 14);
+  if (sorted.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">📊</div><p>No history yet. Start logging today!</p></div>';
+    return;
+  }
+  sorted.forEach(d => {
+    const w = state.weights.find(x => x.date === d);
+    const workout = state.workouts[d];
+    const protein = calcProteinForDay(d);
+    const alc = state.alcohol[d];
+    const div = document.createElement('div');
+    div.className = 'history-day';
+    const setsCount = workout && workout.exercises
+      ? Object.values(workout.exercises).reduce((s, arr) => s + arr.length, 0) : 0;
+    const dayLabel = workout && workout.dayType
+      ? (state.dayTypes.find(x => x.id === workout.dayType)?.label || '—') : '—';
+    div.innerHTML = '<div class="date-row"><span class="d">' + new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + '</span><span class="w">' + (w ? w.weight + ' kg' : '') + '</span></div>' +
+      '<div class="summary">🏋️ ' + (setsCount > 0 ? setsCount + ' sets · ' + dayLabel : 'No workout logged') + '<br/>🍽 ' + (protein > 0 ? protein + 'g protein' : 'No diet logged') + (alc ? '<br/>🍺 ' + alc.join(', ') : '') + '</div>';
+    list.appendChild(div);
+  });
+}
+
+// =========== EXPORT ===========
+function generateExport() {
+  const now = new Date();
+  const start = new Date(); start.setDate(start.getDate() - 6);
+  let r = '📋 CHANDU FIT WEEKLY REPORT\n' + '='.repeat(40) + '\n';
+  r += 'Period: ' + start.toLocaleDateString('en-GB') + ' → ' + now.toLocaleDateString('en-GB') + '\n';
+  r += 'Generated: ' + now.toLocaleString('en-GB') + '\n\n';
+  const weekWeights = state.weights.filter(w => new Date(w.date) >= start);
+  if (weekWeights.length > 0) {
+    const first = weekWeights[0]; const last = weekWeights[weekWeights.length - 1];
+    const change = (last.weight - first.weight).toFixed(1);
+    r += '📊 WEIGHT\n  Start of week: ' + first.weight + ' kg (' + first.date + ')\n';
+    r += '  End of week:   ' + last.weight + ' kg (' + last.date + ')\n';
+    r += '  Change: ' + (change > 0 ? '+' : '') + change + ' kg\n';
+    r += '  To goal (78 kg): ' + (last.weight - 78).toFixed(1) + ' kg\n\n';
+  } else { r += '📊 WEIGHT: No weight logged this week\n\n'; }
+  r += '📅 DAILY BREAKDOWN\n' + '-'.repeat(40) + '\n';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start); d.setDate(d.getDate() + i);
+    const ds = d.toISOString().split('T')[0];
+    const dayName = d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+    r += '\n▶ ' + dayName.toUpperCase() + '\n';
+    const w = state.weights.find(x => x.date === ds);
+    if (w) r += '   Weight: ' + w.weight + ' kg\n';
+    const wk = state.workouts[ds];
+    if (wk && wk.exercises && Object.keys(wk.exercises).length > 0) {
+      const dayLabel = state.dayTypes.find(x => x.id === wk.dayType)?.label || 'Workout';
+      r += '   🏋️ ' + dayLabel + '\n';
+      Object.entries(wk.exercises).forEach(([name, sets]) => {
+        r += '     • ' + name + ': ' + sets.map(s => s.weight + 'kg×' + s.reps).join(', ') + '\n';
+      });
+    }
+    const diet = state.diet[ds];
+    if (diet) {
+      const pTotal = calcProteinForDay(ds);
+      if (pTotal > 0) {
+        r += '   🍽 Protein: ' + pTotal + 'g (target 130g)\n';
+        ['wake','pre','post','lunch','dinner'].forEach(m => {
+          if (diet[m] && diet[m].length > 0) {
+            const mealNames = { wake: 'Wake', pre: 'Pre', post: 'Post', lunch: 'Lunch', dinner: 'Dinner' };
+            r += '     ' + mealNames[m] + ': ' + diet[m].map(f => f.name).join(', ') + '\n';
+          }
+        });
+      }
+    }
+    const alc = state.alcohol[ds];
+    if (alc && alc.length > 0) r += '   🍺 Alcohol: ' + alc.join(', ') + '\n';
+    const water = state.water[ds];
+    if (water) r += '   💧 Water: ' + (water * 500) + 'ml\n';
+  }
+  r += '\n' + '='.repeat(40) + '\n📈 WEEKLY STATS\n';
+  const workoutDays = Object.keys(state.workouts).filter(d => new Date(d) >= start && state.workouts[d].exercises && Object.keys(state.workouts[d].exercises).length > 0);
+  r += '  Workouts: ' + workoutDays.length + '/7 days\n';
+  let totalProtein = 0, daysWithProtein = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start); d.setDate(d.getDate() + i);
+    const ds = d.toISOString().split('T')[0];
+    const p = calcProteinForDay(ds);
+    if (p > 0) { totalProtein += p; daysWithProtein++; }
+  }
+  if (daysWithProtein > 0) r += '  Avg Protein: ' + Math.round(totalProtein / daysWithProtein) + 'g/day (' + daysWithProtein + ' days logged)\n';
+  let alcCount = 0;
+  Object.keys(state.alcohol).forEach(d => { if (new Date(d) >= start) alcCount += state.alcohol[d].length; });
+  r += '  Alcohol drinks: ' + alcCount + '\n';
+  r += '\nGenerated by Chandu Fit Tracker · v2.0\n';
+  document.getElementById('export-output').textContent = r;
+  document.getElementById('export-card').style.display = 'block';
+  setTimeout(() => document.getElementById('export-card').scrollIntoView({ behavior: 'smooth' }), 100);
+}
+function copyExport() {
+  const text = document.getElementById('export-output').textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => toast('Copied ✓'));
+  } else {
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById('export-output'));
+    const sel = window.getSelection();
+    sel.removeAllRanges(); sel.addRange(range);
+    document.execCommand('copy');
+    toast('Copied ✓');
+  }
+}
+function shareExport() {
+  const text = document.getElementById('export-output').textContent;
+  if (navigator.share) {
+    navigator.share({ title: 'Chandu Fit Weekly Report', text }).catch(() => {});
+  } else copyExport();
+}
+
+// =========== BACKUP ===========
+function downloadBackup() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'chandu-fit-backup-' + today() + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Backup downloaded ✓');
+}
+function restoreBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!confirm('This will OVERWRITE all current data. Continue?')) { event.target.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      state = { ...state, ...data };
+      save();
+      toast('Backup restored ✓');
+      goTo('today');
+    } catch (err) { toast('Invalid backup file'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+function confirmReset() {
+  if (!confirm('Reset ALL data? This cannot be undone. Backup first.')) return;
+  if (!confirm('Are you absolutely sure? Every log will be erased.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = {
+    weights: [], workouts: {}, diet: {}, alcohol: {}, water: {},
+    dayTypes: JSON.parse(JSON.stringify(DEFAULT_DAY_TYPES)),
+    exercises: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+    foods: JSON.parse(JSON.stringify(DEFAULT_FOODS)),
+    installed: false,
+  };
+  toast('All data reset');
+  goTo('today');
+}
+
+// =========== ABOUT / INSTALL ===========
+function showAbout() {
+  alert('Chandu Fit Tracker\nVersion 2.0\n\nOffline iOS web app.\nAll data stored on this device.\n\nBuilt for: Chandrapal Makwana\nGoal: 78 kg by Q1 2027\n\nFor weekly reviews, export from More → Export and paste to Claude.');
+}
+function showInstallGuide() {
+  document.getElementById('onboarding').classList.add('show');
+}
+function dismissOnboarding() {
+  document.getElementById('onboarding').classList.remove('show');
+  state.installed = true;
+  save();
+}
+
+// =========== MODAL ===========
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.onclick = (e) => { if (e.target === m) m.classList.remove('show'); };
+});
+
+// =========== INIT ===========
+load();
+
+// Show onboarding on first visit (not in standalone mode)
+const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+if (!state.installed && !isStandalone) {
+  document.getElementById('onboarding').classList.add('show');
+}
+goTo('today');
+
+document.addEventListener('touchstart', () => {}, { passive: true });
+</script>
+
+</body>
+</html>
